@@ -202,6 +202,7 @@ Func RunToJagaMoraine()
 	TravelToOutpost($ID_LONGEYES_LEDGE, $district_name)
 
 	Info('Exiting Outpost')
+	UseCitySpeedBoost()
 	MoveTo(-26000, 16000)
 	Move(-26472, 16217)
 	RandomSleep(1000)
