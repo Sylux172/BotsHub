@@ -2078,12 +2078,12 @@ EndFunc
 Func UseCitySpeedBoost($forceUse = False)
 	If (Not $forceUse And Not $run_options_cache['run.consume_consumables']) Then Return $FAIL
 	If GetMapType() <> $ID_OUTPOST Then Return $FAIL
-	If GetEffectTimeRemaining(GetEffect($ID_SUGAR_JOLT_SHORT)) > 0 Or GetEffectTimeRemaining(GetEffect($ID_SUGAR_JOLT_LONG)) > 0 Then Return $SUCCESS
+	If GetEffectTimeRemaining(GetEffect($ID_SUGAR_JOLT_SHORT)) > 0 Or GetEffectTimeRemaining(GetEffect($ID_SUGAR_RUSH_MEDIUM)) > 0 Then Return $SUCCESS
 	Local $consumableSlot = FindInInventoryOrXunlaiStorage($ID_SUGARY_BLUE_DRINK)
 	If $consumableSlot[0] <> 0 Then
 		UseItemBySlot($consumableSlot[0], $consumableSlot[1])
 	Else
-		$consumableSlot = FindInInventoryOrXunlaiStorage($ID_CHOCOLATE_BUNNY)
+		$consumableSlot = FindInInventoryOrXunlaiStorage($ID_FRUITCAKE)
 		If $consumableSlot[0] <> 0 Then UseItemBySlot($consumableSlot[0], $consumableSlot[1])
 	EndIf
 	Return $SUCCESS
