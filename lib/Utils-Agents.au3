@@ -116,21 +116,50 @@ EndFunc
 
 ;~ Updates the party_is_alive variable, this function is run on a fixed timer (10s)
 Func TrackPartyStatus()
+	Local Static $wasWipedAtPreviousCheck = False
 	; If GetAgentExists(GetMyID()) is False, player is disconnected or between instances, do not track party status
 	If GetAgentExists(GetMyID()) And IsPlayerAndPartyWiped() Then
-		$party_failures_count += 1
-		Notice('Party wiped for the ' & $party_failures_count & ' time')
+		; A wipe is counted once, when it begins, not again at each check while the party stays wiped
+		If Not $wasWipedAtPreviousCheck Then
+			$party_failures_count += 1
+			Notice('Party wiped for the ' & $party_failures_count & ' time')
+			LogWipeDetails()
+		EndIf
+		$wasWipedAtPreviousCheck = True
 		$party_is_alive = False
 	Else
+		$wasWipedAtPreviousCheck = False
 		$party_is_alive = True
 	EndIf
 EndFunc
 
 
+;~ Debug: log why the party was considered wiped, to find out about wrongly counted wipes
+Func LogWipeDetails()
+	Info('Wipe details: HasRezMemberAlive = ' & HasRezMemberAlive())
+	Info('Wipe details: heroes in party: ' & GetHeroCount())
+	Local $heroesWithRez = FindHeroesWithRez()
+	Info('Wipe details: heroes with a rez skill: ' & UBound($heroesWithRez))
+	For $heroNumber In $heroesWithRez
+		Local $heroID = GetHeroID($heroNumber)
+		Local $exists = GetAgentExists($heroID)
+		Local $dead = $exists ? GetIsDead(GetAgentByID($heroID)) : 'n/a'
+		Info('Wipe details: rez hero ' & $heroNumber & ' (agent ID ' & $heroID & '): exists ' & $exists & ', dead ' & $dead)
+	Next
+EndFunc
+
+
 ;~ Returns True if the party is alive, that is if there is still an alive hero with resurrection skill
 Func HasRezMemberAlive()
-	Local Static $heroesWithRez
-	If Not IsArray($heroesWithRez) Then $heroesWithRez = FindHeroesWithRez()
+	; The list of heroes with a rez skill is rescanned each time, a list built once could be empty or outdated (heroes not loaded yet, party changed)
+	; If a scan finds nobody, the last non empty list is used, in case skillbars could not be read at that moment
+	Local Static $lastKnownHeroesWithRez
+	Local $heroesWithRez = FindHeroesWithRez()
+	If UBound($heroesWithRez) > 0 Then
+		$lastKnownHeroesWithRez = $heroesWithRez
+	ElseIf IsArray($lastKnownHeroesWithRez) Then
+		$heroesWithRez = $lastKnownHeroesWithRez
+	EndIf
 	For $i In $heroesWithRez
 		Local $heroID = GetHeroID($i)
 		If GetAgentExists($heroID) And Not GetIsDead(GetAgentByID($heroID)) Then Return True
